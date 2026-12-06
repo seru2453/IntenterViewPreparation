@@ -147,6 +147,20 @@
       ],
       "answer": "ACID対応DBでトランザクションを使っても分離レベルと更新方法によってLost Updateが起こる。悲観的ロックはSELECT FOR UPDATEで競合更新を待たせる。楽観的ロックはversionを更新条件にして競合を検知し、最新状態で再評価する。単一行なら条件付きアトミック更新も有効。高い分離レベルでは失敗時の再試行が必要な場合がある。",
       "practice": "残高10万円から2人が8万円を引き落とす場合、UPDATE accounts SET balance = balance - 80000 WHERE id = 101 AND balance >= 80000; を実行し更新件数を確認する。Springの@Transactionalだけで競合がなくなるとは限らない。"
+    },
+    {
+      "id": "github-issue-10",
+      "level": "advanced",
+      "topic": "バックエンド",
+      "title": "決済APIがタイムアウトした場合、二重決済を防ぎながら再送する方法は？",
+      "tags": [
+        "Idempotency",
+        "Retry",
+        "Unique Constraint",
+        "API"
+      ],
+      "answer": "タイムアウトは応答未受信であり処理失敗とは限らない。同じ論理決済には同じIdempotency Keyを付与し、一意制約と原子的な登録で重複実行を防ぐ。処理状態と結果を永続化し、同じキーで異なる入力は拒否する。外部決済にも対応する冪等性キーを渡し、不明状態は照会や照合で確定する。再試行は上限とバックオフを設ける。",
+      "practice": "POST /paymentsにIdempotency-Keyを付け、PENDING、SUCCEEDED、FAILED、UNKNOWNを管理する。外部決済だけ成功して自社DB保存前に停止した場合も、外部側のキーと状態照会で回復する。"
     }
   ]
 }
