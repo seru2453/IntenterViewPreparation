@@ -1,49 +1,48 @@
 # Interview Atlas
 
-React・Vite・TypeScriptで作った、技術面接対策の個人用アプリです。問題は難易度ごとに表示し、開くと解説と実務での例を確認できます。UIには無料のshadcn/uiコンポーネントを使っています。
+React・Vite・TypeScriptで作った、技術面接対策の個人用アプリです。GitHub Pagesで公開し、Supabaseに問題を保存します。サイトからの登録と、ChatGPTからの直接登録に対応します。
 
-## 起動
+## 開発
 
 ```sh
 npm install
 npm run dev
 ```
 
-表示されたローカルURLをブラウザで開きます。
+Supabaseを未設定の場合は、`public/questions.json` のサンプル問題を表示します。ローカルでSupabaseを使う場合は `.env.local` を作成します。
 
-## ChatGPTから問題を追加
-
-この公開リポジトリの [問題登録フォーム](https://github.com/seru2453/IntenterViewPreparation/issues/new?template=interview-question.yml) に問題を登録すると、GitHub Actionsが `public/questions.json` に取り込み、アプリを自動更新します。ChatGPTで問題と解説を整理したら、次のように依頼してください。
-
-> この問題を登録用に整理して。難易度、分野、タグ、問題文、解説、実務での例に分けて、GitHub Issueに貼れる形にして。
-
-出力された内容を登録フォームに貼り付けてIssueを作成します。登録はリポジトリ所有者のアカウントで作成したIssueに限ります。Issueと問題データは公開されます。
-
-問題データの例は同梱の `public/questions.json` を参照してください。
-
-```json
-{
-  "levels": [
-    { "id": "basic", "label": "基礎", "color": "mint" },
-    { "id": "intermediate", "label": "中級", "color": "blue" },
-    { "id": "advanced", "label": "応用", "color": "orange" }
-  ],
-  "questions": [
-    {
-      "id": "unique-question-id",
-      "level": "basic",
-      "topic": "ネットワーク",
-      "title": "問題文をここに書く",
-      "tags": ["HTTP", "Web"],
-      "answer": "解説を書く",
-      "practice": "実務での例を書く"
-    }
-  ]
-}
+```sh
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ```
 
-各問題には `id`, `level`, `title`, `answer` が必要です。`practice`, `topic`, `tags` は任意項目です。学習済み状態は問題IDをキーにブラウザ内に保存されます。
+## Supabaseの初期設定
+
+1. Supabaseでプロジェクトを作成します。
+2. SQL Editorで `supabase/migrations/20261206000000_create_questions.sql` を実行し、次に `supabase/seed.sql` を実行します。現在の18問が登録されます。
+3. Supabase Authenticationで自分のメールアドレスのユーザーを招待し、一般ユーザーのサインアップを無効にします。アプリはメールのログインリンクで認証します。
+4. AuthenticationのURL設定でSite URLを `https://seru2453.github.io/IntenterViewPreparation` にし、Redirect URLに `https://seru2453.github.io/IntenterViewPreparation/**` を追加します。
+5. Supabase DashboardのOAuth Serverを有効にし、Dynamic Client Registrationを有効にします。JWT署名方式はES256またはRS256を使います。
+6. GitHubリポジトリの **Settings → Secrets and variables → Actions** に以下のRepository secretsを登録します。
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`（SupabaseのPublishable key）
+7. GitHub Actionsの再実行または新しいpushで公開サイトを更新します。
+
+問題本文はアプリから誰でも読める公開設定です。登録には招待したアカウントでのログインが必要です。テーブルのRow Level Securityにより、書き込みはログインユーザーに限定されます。
+
+## ChatGPTから問題を登録
+
+Supabase CLI 2.117.0以降を用意し、プロジェクトをリンクして設定と関数を反映します。
+
+```sh
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase config push
+supabase functions deploy mcp
+```
+
+MCPサーバーURLは `https://YOUR_PROJECT_REF.supabase.co/functions/v1/mcp` です。ChatGPTの **Settings → Connectors** でDeveloper modeを有効にし、Custom connectorとしてこのURLを登録します。初回接続時にSupabaseの認証・許可画面が出ます。接続後、ChatGPTの会話で「この問題をInterview Atlasに登録して」と依頼できます。登録操作はChatGPT側で確認が求められます。
 
 ## GitHub Pages
 
-このリポジトリをGitHubにpushすると、GitHub Actionsが自動でビルドし、デフォルトブランチへのpush時にGitHub Pagesへ公開します。初回だけ、GitHubリポジトリの **Settings → Pages** で公開元に **GitHub Actions** を選択してください。
+デフォルトブランチへpushするとGitHub Actionsがビルドして自動公開します。Viteは `VITE_SUPABASE_URL` と `VITE_SUPABASE_ANON_KEY` をビルド時に読み込みます。サービスロールキーなどの秘密鍵はブラウザ用の環境変数に設定しないでください。
