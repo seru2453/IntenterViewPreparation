@@ -1,0 +1,45 @@
+name: 技術面接の問題を追加
+description: ChatGPTで整理した問題・解説・実務例を問題集に登録します
+title: "[問題] "
+labels: [question-inbox]
+body:
+  - type: input
+    id: level
+    attributes:
+      label: 難易度
+      description: LEVEL 1、LEVEL 2、LEVEL 3のいずれか
+      placeholder: LEVEL 1
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: 分野
+      placeholder: データベース
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: タグ
+      description: カンマ区切りで入力
+      placeholder: SQL, パフォーマンス
+  - type: textarea
+    id: question
+    attributes:
+      label: 問題文
+      placeholder: 面接で聞かれる質問
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: 解説
+      placeholder: 回答の要点や考え方
+    validations:
+      required: true
+  - type: textarea
+    id: practice
+    attributes:
+      label: 実務での例
+      placeholder: 実際の開発現場での例
