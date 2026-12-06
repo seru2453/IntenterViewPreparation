@@ -175,6 +175,20 @@
       ],
       "answer": "再現条件を確認し、NetworkでDNS・TCP・TLS・TTFB・ダウンロードを分解する。TTFBはネットワークとサーバー処理などを含む。レスポンス後の遅延はPerformanceでJavaScript、Layout、Paintを調査し、React Profilerで再レンダリングを確認する。サーバーはログ、CPU、メモリ、DB実行計画、分散トレースを確認。改善後は同条件で再計測する。",
       "practice": "APIが100msなのに画面が5秒かかる場合はLong Task、大きなJSバンドル、不要な描画、追加API待ちを調べる。Linuxではtop、vmstat、iostat、DBではEXPLAIN ANALYZEを活用する。"
+    },
+    {
+      "id": "github-issue-11",
+      "level": "advanced",
+      "topic": "アルゴリズム",
+      "title": "100万件の患者データから年齢が30〜40歳の人を検索する場合、ハッシュテーブルとB-treeのどちらを使用するか？",
+      "tags": [
+        "Hash Table",
+        "B-tree",
+        "Big O",
+        "Range Scan"
+      ],
+      "answer": "一般的な範囲検索には順序付きのB-tree系が適し、探索と結果取得は理論上O(log n + k)。ハッシュテーブルはキーの完全一致が平均O(1)だが順序がなく一般的な範囲検索には不向き。整数の狭い範囲なら個別のキー検索も可能。取得割合が大きければ全件走査が効率的な場合もある。",
+      "practice": "CREATE INDEX idx_patients_age ON patients(age); を候補とし、WHERE age BETWEEN 30 AND 40の実行計画を確認する。実際の患者管理では生年月日を保存し対象日から範囲を算出する設計も検討する。"
     }
   ]
 }
