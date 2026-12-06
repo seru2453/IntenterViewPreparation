@@ -5,7 +5,7 @@ import OAuthConsent from './OAuthConsent'
 import './index.css'
 import '../styles.css'
 
-const Page = window.location.pathname.endsWith('/oauth/consent') ? OAuthConsent : App
+const Page = /\/oauth\/consent\/?$/.test(window.location.pathname) ? OAuthConsent : App
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

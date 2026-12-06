@@ -4,7 +4,7 @@ additional_redirect_urls = ["https://seru2453.github.io/IntenterViewPreparation/
 
 [auth.oauth_server]
 enabled = true
-authorization_url_path = "/oauth/consent"
+authorization_url_path = "/oauth/consent/"
 allow_dynamic_registration = true
 
 [auth.email]
