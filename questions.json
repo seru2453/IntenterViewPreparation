@@ -132,6 +132,21 @@
       ],
       "answer": "TCPは信頼性と順序保証を提供するが、欠落したデータの再送待ちで後続データをアプリへ渡せないHOL Blockingが発生する。ビデオ通話では古い映像の再送より最新情報の低遅延伝送を優先する場合がある。UDPは標準で再送や順序保証を持たず、上位層で必要な損失対策と輻輳制御を行う。オンデマンド動画はHTTP/2やHTTP/3など信頼性のある通信も広く利用する。",
       "practice": "WebRTCではRTP/SRTP、Jitter Buffer、FECなどを組み合わせる。QUICはUDP上で信頼性や輻輳制御を実装し、独立したストリーム間のTCP由来のHOL Blockingを軽減する。"
+    },
+    {
+      "id": "github-issue-9",
+      "level": "advanced",
+      "topic": "データベース",
+      "title": "複数のユーザーが同時に同じ口座から引き落とした場合、ACIDだけで十分なのか？",
+      "tags": [
+        "ACID",
+        "Transaction",
+        "MVCC",
+        "Lock",
+        "Spring Boot"
+      ],
+      "answer": "ACID対応DBでトランザクションを使っても分離レベルと更新方法によってLost Updateが起こる。悲観的ロックはSELECT FOR UPDATEで競合更新を待たせる。楽観的ロックはversionを更新条件にして競合を検知し、最新状態で再評価する。単一行なら条件付きアトミック更新も有効。高い分離レベルでは失敗時の再試行が必要な場合がある。",
+      "practice": "残高10万円から2人が8万円を引き落とす場合、UPDATE accounts SET balance = balance - 80000 WHERE id = 101 AND balance >= 80000; を実行し更新件数を確認する。Springの@Transactionalだけで競合がなくなるとは限らない。"
     }
   ]
 }
