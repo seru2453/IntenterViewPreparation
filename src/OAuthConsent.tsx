@@ -22,10 +22,10 @@ export default function OAuthConsent() {
     async function load() {
       if (!supabase) { setError('アプリのSupabase設定がまだ完了していません。'); setLoading(false); return }
       if (!authorizationId) { setError('認証リクエストが見つかりません。'); setLoading(false); return }
-      const { data: { user }, error: userError } = await supabase.auth.getUser()
-      if (userError) { setError(userError.message); setLoading(false); return }
-      if (user?.email) setEmail(user.email)
-      if (!user) { setLoading(false); return }
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+      if (sessionError) { setError(sessionError.message); setLoading(false); return }
+      if (!session) { setLoading(false); return }
+      if (session.user.email) setEmail(session.user.email)
       const { data, error: detailsError } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId)
       if (!active) return
       if (detailsError) setError(detailsError.message)
