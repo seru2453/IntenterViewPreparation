@@ -189,6 +189,77 @@
       ],
       "answer": "一般的な範囲検索には順序付きのB-tree系が適し、探索と結果取得は理論上O(log n + k)。ハッシュテーブルはキーの完全一致が平均O(1)だが順序がなく一般的な範囲検索には不向き。整数の狭い範囲なら個別のキー検索も可能。取得割合が大きければ全件走査が効率的な場合もある。",
       "practice": "CREATE INDEX idx_patients_age ON patients(age); を候補とし、WHERE age BETWEEN 30 AND 40の実行計画を確認する。実際の患者管理では生年月日を保存し対象日から範囲を算出する設計も検討する。"
+    },
+    {
+      "id": "github-issue-3",
+      "level": "basic",
+      "topic": "データベース",
+      "title": "外部キー制約を設定しない場合、どのような問題が発生するか？",
+      "tags": [
+        "SQL",
+        "外部キー",
+        "参照整合性"
+      ],
+      "answer": "存在しない親を参照する孤児レコードが発生する。アプリで存在確認しても確認後に別トランザクションが親を削除するTOCTOU競合がある。外部キーはDBで参照整合性を保証する。RESTRICT、CASCADE、SET NULLなど削除時の動作を選択する。別DB間では通常の外部キーを使えないためイベント連携や整合性検査が必要。",
+      "practice": "患者ID999が存在しないのに検査結果が登録されることをFOREIGN KEY (patient_id) REFERENCES patients(patient_id)で防ぐ。医療履歴ではCASCADEによる意図しない削除を避け、保存要件に応じて論理削除も検討する。"
+    },
+    {
+      "id": "github-issue-6",
+      "level": "intermediate",
+      "topic": "バックエンド",
+      "title": "CPU負荷の高い処理をasyncにするだけでは、なぜ高速化できないのか？",
+      "tags": [
+        "async",
+        "Event Loop",
+        "CPU Bound",
+        "I/O Bound",
+        "React"
+      ],
+      "answer": "asyncは待機中に別処理を進める仕組みであり、計算量やCPUコア数を増やさない。I/O Boundでは待機時間を重ねられるが、CPU Boundでは計算がボトルネック。JavaScriptのasync関数も計算を自動で別スレッドに移さず、メインスレッドを占有すればイベントや描画が滞る。並列化、アルゴリズム改善、GPUなどを検討する。",
+      "practice": "Reactで10万件を集計する処理が画面をフリーズさせる場合、Web Workerに移す、処理を分割する、集計をサーバー側で実施するなどを検討する。JavaではExecutorService、Node.jsではWorker Threadsが候補。"
+    },
+    {
+      "id": "github-issue-7",
+      "level": "intermediate",
+      "topic": "データベース",
+      "title": "すべてのカラムにインデックスを設定してはいけない理由は何か？",
+      "tags": [
+        "Index",
+        "B-tree",
+        "Selectivity",
+        "SQL"
+      ],
+      "answer": "インデックスは検索を高速化する一方、書き込み時の維持コスト、ストレージ、キャッシュ消費が増える。検索頻度、選択性、JOIN、ORDER BYを基に設計する。低カーディナリティでも少数の値を検索する場合は有効なことがある。複合インデックスは一般に先頭カラムの条件が重要だが、DB実装により例外がある。",
+      "practice": "患者IDと日時で検索するならCREATE INDEX idx_patient_created ON test_results(patient_id, created_at); が候補。EXPLAIN ANALYZEで利用を確認し、使われない重複インデックスを検討する。"
+    },
+    {
+      "id": "github-issue-8",
+      "level": "intermediate",
+      "topic": "セキュリティ",
+      "title": "JWTの有効期限が24時間の場合、盗まれたトークンをどのように無効化するか？",
+      "tags": [
+        "JWT",
+        "Redis",
+        "OAuth",
+        "Refresh Token"
+      ],
+      "answer": "自己完結型JWTは署名・期限が正常なら盗難後も使用できる。即時失効にはjtiなどの識別子をDenylistに登録し、全APIで失効確認する。Token Versionも選択肢。Access Tokenの短命化とRefresh Tokenの失効・Rotationで被害を限定できるが、既存Access Tokenの即時失効には別対策が必要。状態確認の追加はステートレス性とのトレードオフ。",
+      "practice": "Redisに失効済みjtiをトークンの期限までTTL付きで保存し、API認証時に照合して拒否する。退職者の全トークンを無効にするにはユーザー単位のversionや失効時刻も検討する。"
+    },
+    {
+      "id": "github-issue-12",
+      "level": "advanced",
+      "topic": "AI",
+      "title": "RAGの検索精度が低い場合、どのような改善手法を検討するか？",
+      "tags": [
+        "RAG",
+        "Embedding",
+        "BM25",
+        "Reranking",
+        "Recall"
+      ],
+      "answer": "まず正解文書付き評価セットを用意し、検索品質と回答生成品質を分離する。文書取り込み、Chunking、Embedding、Top-K、メタデータ条件を検証する。BM25とベクトル検索のHybrid Search、RRFによる統合、Rerankingを検討する。Recall@K、Precision@K、MRR、nDCGで検索を評価し、回答のFaithfulness、正答率、遅延、費用も比較する。Rerankingは候補にない文書を復元できない。",
+      "practice": "医療マニュアルの溶血とカリウム偽高値の説明が分割される場合、見出しや意味単位でChunkingし直す。医療略語はキーワード検索も併用する。Recall@10が90%でも回答正答率が50%なら検索順位、文脈の組み立て、プロンプト、生成モデルを調査する。"
     }
   ]
 }
