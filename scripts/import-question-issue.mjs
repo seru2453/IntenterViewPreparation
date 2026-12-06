@@ -27,7 +27,7 @@ if (!level || !title || !answer) {
   throw new Error('Issue本文に「難易度」「問題文」「解説」が必要です。Issueテンプレートを使ってください。')
 }
 
-const path = 'questions.json'
+const path = 'public/questions.json'
 const data = JSON.parse(await readFile(path, 'utf8'))
 const id = `github-issue-${issue.number}`
 if (data.questions.some((question) => question.id === id)) {

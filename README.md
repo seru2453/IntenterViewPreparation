@@ -13,13 +13,13 @@ npm run dev
 
 ## ChatGPTから問題を追加
 
-この公開リポジトリの [問題登録フォーム](https://github.com/seru2453/IntenterViewPreparation/issues/new?template=interview-question.yml) に問題を登録すると、GitHub Actionsが `questions.json` に取り込み、アプリを自動更新します。ChatGPTで問題と解説を整理したら、次のように依頼してください。
+この公開リポジトリの [問題登録フォーム](https://github.com/seru2453/IntenterViewPreparation/issues/new?template=interview-question.yml) に問題を登録すると、GitHub Actionsが `public/questions.json` に取り込み、アプリを自動更新します。ChatGPTで問題と解説を整理したら、次のように依頼してください。
 
 > この問題を登録用に整理して。難易度、分野、タグ、問題文、解説、実務での例に分けて、GitHub Issueに貼れる形にして。
 
 出力された内容を登録フォームに貼り付けてIssueを作成します。登録はリポジトリ所有者のアカウントで作成したIssueに限ります。Issueと問題データは公開されます。
 
-問題データの例は同梱の `questions.json` を参照してください。
+問題データの例は同梱の `public/questions.json` を参照してください。
 
 ```json
 {
