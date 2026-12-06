@@ -1,10 +1,30 @@
 [auth]
 site_url = "https://seru2453.github.io/IntenterViewPreparation"
+additional_redirect_urls = ["https://seru2453.github.io/IntenterViewPreparation/**"]
 
 [auth.oauth_server]
 enabled = true
 authorization_url_path = "/oauth/consent"
 allow_dynamic_registration = true
 
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m0s"
+otp_length = 8
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.sms]
+enable_confirmations = true
+
 [functions.mcp]
 verify_jwt = false
+
+[db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[storage.vector]
+enabled = false
