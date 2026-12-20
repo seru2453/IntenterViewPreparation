@@ -112,6 +112,7 @@ body{background:#f2f5f3;color:#17251e;font-size:15px}
 .level-nav{gap:7px}
 .level-link{height:47px;border-radius:9px;color:#d8e4dc;font-size:13px;letter-spacing:.4px;padding:0 12px;margin:0;transition:background .2s,color .2s}
 .level-link:hover{background:#ffffff12;color:#fff}
+.sidebar .level-link.active{background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1px #ffffff28}
 .level-dot,.level-pill i{width:9px;height:9px}
 .level-dot{box-shadow:0 0 0 4px #ffffff10}
 .level-dot.blue,.level-pill.blue i{background:#83b9ee}
@@ -182,6 +183,7 @@ body{background:#f2f5f3;color:#17251e;font-size:15px}
   .sidebar .side-label.level-label{color:#a9b9ae;font-size:9px;margin:9px 0 8px;padding:0 3px}
   .sidebar .level-nav{gap:7px}
   .sidebar .level-link{height:36px;padding:0 10px;border:1px solid #ffffff1a;border-radius:999px;background:#ffffff0b;color:#eaf2ec;font-size:11px}
+  .sidebar .level-link.active{background:#ffffff20;border-color:#ffffff4a;color:#fff}
   .sidebar .level-dot{width:7px;height:7px;box-shadow:none}
   .sidebar .side-count{font-size:10px;color:#adc0b3}
   .sidebar .sidebar-bottom{margin-top:10px}

@@ -26,9 +26,11 @@ function readCompleted(): Set<string> {
   } catch { return new Set() }
 }
 
-function Sidebar({ levels, questions, signedIn, email, onEmailChange, onSignIn, onSignOut }: {
+function Sidebar({ levels, questions, selectedLevel, onSelectLevel, signedIn, email, onEmailChange, onSignIn, onSignOut }: {
   levels: Level[]
   questions: Question[]
+  selectedLevel: string | null
+  onSelectLevel: (level: string | null) => void
   signedIn: boolean
   email: string
   onEmailChange: (email: string) => void
@@ -55,7 +57,13 @@ function Sidebar({ levels, questions, signedIn, email, onEmailChange, onSignIn, 
     <a className="brand" href="#" aria-label="Interview Atlas ホーム"><span className="brand-mark">i<span>.</span></span><span className="brand-name">interview<span>atlas</span></span></a>
     <div className="side-label level-label">難易度</div>
     <nav className="level-nav" aria-label="難易度">
-      {levels.map((level, index) => <div className="side-link level-link" key={level.id}><span className={`level-dot ${level.color || 'blue'}`} />LEVEL {index + 1}<span className="side-count">{questions.filter((question) => question.level === level.id).length}</span></div>)}
+      {levels.map((level, index) => <button
+        type="button"
+        className={`side-link level-link${selectedLevel === level.id ? ' active' : ''}`}
+        key={level.id}
+        aria-pressed={selectedLevel === level.id}
+        onClick={() => onSelectLevel(selectedLevel === level.id ? null : level.id)}
+      ><span className={`level-dot ${level.color || 'blue'}`} />LEVEL {index + 1}<span className="side-count">{questions.filter((question) => question.level === level.id).length}</span></button>)}
     </nav>
     <div className="sidebar-bottom">
       <div className="source-card">
@@ -97,6 +105,7 @@ function QuestionCard({ question, number, done, onToggleDone }: { question: Ques
 
 export default function App() {
   const [data, setData] = useState<QuestionData>({ levels: defaultLevels, questions: [] })
+  const [selectedLevel, setSelectedLevel] = useState<string | null>(null)
   const [email, setEmail] = useState('')
   const [signedIn, setSignedIn] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -183,7 +192,7 @@ export default function App() {
   }
 
   return <div className="app-shell">
-    <Sidebar levels={levels} questions={data.questions} signedIn={signedIn} email={email} onEmailChange={setEmail} onSignIn={signIn} onSignOut={signOut} />
+    <Sidebar levels={levels} questions={data.questions} selectedLevel={selectedLevel} onSelectLevel={setSelectedLevel} signedIn={signedIn} email={email} onEmailChange={setEmail} onSignIn={signIn} onSignOut={signOut} />
     <main className="main-content question-content">
       {loadError && <div className="load-error" role="alert">{loadError}</div>}
       {!data.questions.length && !loadError && <div className="loading-state">問題を読み込み中…</div>}
@@ -204,6 +213,7 @@ export default function App() {
         </DialogContent>
       </Dialog></div>}
       {levels.map((level) => {
+        if (selectedLevel && selectedLevel !== level.id) return null
         const items = data.questions.filter((question) => question.level === level.id)
         if (!items.length) return null
         return <section className="level-section" key={level.id}>
